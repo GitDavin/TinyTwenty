@@ -59,6 +59,6 @@ The IPA is unsigned, so it must be signed before it installs. Tools like Sideloa
 - Change `com.example` in `project.yml` to your own bundle ID prefix if you sign with a paid account.
 
 ## Notes
-
+Remember To Sign The Ipa with Sideloadly Download from Sideloadly.io
 - Live Activities can't animate in real time, so the Dynamic Island game is turn-based.
 - This project was written without being compiled locally, so the first build may need small fixes.
