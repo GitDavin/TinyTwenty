@@ -1,6 +1,6 @@
-name: Build unsigned IPA
+name: Build IPA and simulator app
 on:
-  workflow_dispatch:      # adds a "Run workflow" button
+  workflow_dispatch:
   push:
     branches: [main]
 jobs:
@@ -12,7 +12,8 @@ jobs:
         run: brew install xcodegen
       - name: Generate Xcode project
         run: xcodegen generate
-      - name: Build (unsigned)
+
+      - name: Build device app (unsigned)
         run: |
           xcodebuild -project TinyTwenty.xcodeproj -scheme TinyTwenty \
             -configuration Release -sdk iphoneos -derivedDataPath build \
@@ -23,7 +24,25 @@ jobs:
           mkdir Payload
           cp -R build/Build/Products/Release-iphoneos/TinyTwenty.app Payload/
           zip -qr TinyTwenty.ipa Payload
+
+      - name: Build simulator app
+        run: |
+          xcodebuild -project TinyTwenty.xcodeproj -scheme TinyTwenty \
+            -configuration Debug -sdk iphonesimulator -derivedDataPath build-sim \
+            ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM=""
+      - name: Zip simulator app
+        run: |
+          ditto -c -k --sequesterRsrc --keepParent \
+            build-sim/Build/Products/Debug-iphonesimulator/TinyTwenty.app \
+            TinyTwenty-simulator.zip
+
       - uses: actions/upload-artifact@v4
         with:
           name: TinyTwenty-ipa
           path: TinyTwenty.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TinyTwenty-simulator
+          path: TinyTwenty-simulator.zip
